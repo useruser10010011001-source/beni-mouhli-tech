@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بني موحلي تقنية — قاعدة بيانات المبادرة الرقمية</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --surface-2: #eef4f0;
+      --text: #16231d;
+      --muted: #56685f;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #d97706;
+      --danger: #b91c1c;
+      --border: #d8e3dc;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #0f766e, #134e4a);
+      color: #fff;
+      padding: 20px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    header p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.9; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button, .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      transition: 0.18s ease;
+    }
+    .btn-light { background: #fff; color: var(--primary-dark); }
+    .btn-light:hover { background: var(--surface-2); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    main {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .stat-card .num { font-size: 1.7rem; font-weight: 700; color: var(--primary); }
+    .stat-card .label { color: var(--muted); font-size: 0.88rem; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+    textarea { min-height: 80px; resize: vertical; }
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--surface-2);
+      color: var(--primary-dark);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .progress {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress > div {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .item-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .search-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .search-row input { flex: 1; min-width: 220px; }
+    .post-box {
+      background: var(--surface-2);
+      border: 1px dashed var(--primary);
+      border-radius: 12px;
+      padding: 14px;
+      white-space: pre-wrap;
+      font-size: 0.92rem;
+    }
+    @media print {
+      header, .tabs, .toolbar, .item-actions, form { display: none !important; }
+      .panel { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>🌿 بني موحلي تقنية — قاعدة البيانات</h1>
+        <p>مبادرة مجتمعية رقمية: رقمنة البلدية • الشباب والفرص • التجارة المحلية</p>
+      </div>
+      <div class="toolbar">
+        <button class="btn-light" onclick="exportJSON()">تصدير JSON</button>
+        <label class="btn btn-light" style="margin:0;cursor:pointer;">
+          استيراد JSON
+          <input type="file" id="importFile" accept=".json" hidden onchange="importJSON(event)" />
+        </label>
+        <button class="btn-light" onclick="window.print()">طباعة</button>
+        <button class="btn-accent" onclick="resetDemo()">بيانات تجريبية</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="stats" id="stats"></section>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="people">1. الشخصيات (+)</button>
+      <button class="tab" data-tab="merchants">2. المتاجر والمطاعم (+)</button>
+      <button class="tab" data-tab="goals">3. الأهداف</button>
+      <button class="tab" data-tab="fields">4. المجالات التقنية</button>
+      <button class="tab" data-tab="tools">5. أدوات مساعدة</button>
+    </nav>
+
+    <!-- 1. الشخصيات -->
+    <section class="panel active" id="panel-people">
+      <div class="card">
+        <h3>إضافة / تعديل شخصية معلن عنها</h3>
+        <form id="form-people" class="grid-form">
+          <input type="hidden" id="people-id" />
+          <div><label>الاسم الكامل</label><input id="people-name" required /></div>
+          <div><label>التخصص / المجال</label><input id="people-role" required /></div>
+          <div>
+            <label>الإقامة</label>
+            <select id="people-location">
+              <option>داخل بني موحلي</option>
+              <option>في المهجر</option>
+              <option>داخل الوطن</option>
+            </select>
+          </div>
+          <div><label>تاريخ الإعلان</label><input type="date" id="people-date" /></div>
+          <div><label>وسيلة تواصل / رابط</label><input id="people-contact" /></div>
+          <div><label>إضافة (+) مخصصة (مبادرة / إنجاز)</label><input id="people-extra" placeholder="مثال: مستعد لتأطير ورشة مجانية" /></div>
+          <div style="grid-column: 1 / -1;"><label>ملاحظات</label><textarea id="people-notes"></textarea></div>
+          <div style="grid-column: 1 / -1; display:flex; gap:8px;">
+            <button class="btn-primary" type="submit">حفظ الشخصية</button>
+            <button class="btn-outline" type="button" onclick="clearForm('people')">إلغاء</button>
+          </div>
+        </form>
+      </div>
+      <div class="search-row">
+        <input id="search-people" placeholder="ابحث في الشخصيات..." oninput="renderAll()" />
+      </div>
+      <div class="items-grid" id="list-people"></div>
+    </section>
+
+    <!-- 2. المتاجر والمحلات والمطاعم -->
+    <section class="panel" id="panel-merchants">
+      <div class="card">
+        <h3>إضافة / تعديل متجر أو محل أو مطعم</h3>
+        <form id="form-merchants" class="grid-form">
+          <input type="hidden" id="merchants-id" />
+          <div><label>الاسم التجاري</label><input id="merchants-name" required /></div>
+          <div>
+            <label>النوع</label>
+            <select id="merchants-type">
+              <option>مطعم</option>
+              <option>متجر</option>
+              <option>محل خدمات / صيانة</option>
+              <option>حرفة محلية</option>
+            </select>
+          </div>
+          <div><label>الحي / الموقع</label><input id="merchants-area" /></div>
+          <div><label>ساعات العمل</label><input id="merchants-hours" placeholder="08:00 - 22:00" /></div>
+          <div><label>الهاتف / التواصل</label><input id="merchants-phone" /></div>
+          <div><label>إضافة (+) عرض / توصيل / خدمة رقمية</label><input id="merchants-extra" placeholder="مثال: توصيل منزلي + قائمة QR" /></div>
+          <div style="grid-column: 1 / -1;"><label>ملاحظات</label><textarea id="merchants-notes"></textarea></div>
+          <div style="grid-column: 1 / -1; display:flex; gap:8px;">
+            <button class="btn-primary" type="submit">حفظ النشاط</button>
+            <button class="btn-outline" type="button" onclick="clearForm('merchants')">إلغاء</button>
+          </div>
+        </form>
+      </div>
+      <div class="search-row">
+        <input id="search-merchants" placeholder="ابحث في المتاجر والمطاعم..." oninput="renderAll()" />
+      </div>
+      <div class="items-grid" id="list-merchants"></div>
+    </section>
+
+    <!-- 3. الأهداف -->
+    <section class="panel" id="panel-goals">
+      <div class="card">
+        <h3>إضافة / تعديل هدف</h3>
+        <form id="form-goals" class="grid-form">
+          <input type="hidden" id="goals-id" />
+          <div><label>عنوان الهدف</label><input id="goals-title" required /></div>
+          <div>
+            <label>المحور</label>
+            <select id="goals-axis">
+              <option>رقمنة البلدية</option>
+              <option>الشباب والعمل الحر</option>
+              <option>التجارة المحلية</option>
+              <option>بنية تحتية ومجتمع</option>
+            </select>
+          </div>
+          <div><label>نسبة الإنجاز (%)</label><input type="number" min="0" max="100" id="goals-progress" value="0" /></div>
+          <div><label>الموعد المستهدف</label><input type="date" id="goals-due" /></div>
+          <div style="grid-column: 1 / -1;"><label>تفاصيل التنفيذ</label><textarea id="goals-notes"></textarea></div>
+          <div style="grid-column: 1 / -1; display:flex; gap:8px;">
+            <button class="btn-primary" type="submit">حفظ الهدف</button>
+            <button class="btn-outline" type="button" onclick="clearForm('goals')">إلغاء</button>
+          </div>
+        </form>
+      </div>
+      <div class="items-grid" id="list-goals"></div>
+    </section>
+
+    <!-- 4. المجالات التقنية -->
+    <section class="panel" id="panel-fields">
+      <div class="card">
+        <h3>إضافة / تعديل مجال تقني صالح في بني موحلي</h3>
+        <form id="form-fields" class="grid-form">
+          <input type="hidden" id="fields-id" />
+          <div><label>اسم المجال</label><input id="fields-name" required placeholder="مثال: صيانة الهواتف والحواسيب" /></div>
+          <div>
+            <label>الأولوية</label>
+            <select id="fields-priority">
+              <option>عالية</option>
+              <option>متوسطة</option>
+              <option>مستقبلية</option>
+            </select>
+          </div>
+          <div><label>الجمهور المستهدف</label><input id="fields-audience" placeholder="التجار، الطلبة، الإدارة..." /></div>
+          <div style="grid-column: 1 / -1;"><label>لماذا يصلح لبني موحلي؟</label><textarea id="fields-notes"></textarea></div>
+          <div style="grid-column: 1 / -1; display:flex; gap:8px;">
+            <button class="btn-primary" type="submit">حفظ المجال</button>
+            <button class="btn-outline" type="button" onclick="clearForm('fields')">إلغاء</button>
+          </div>
+        </form>
+      </div>
+      <div class="items-grid" id="list-fields"></div>
+    </section>
+
+    <!-- 5. أدوات مساعدة -->
+    <section class="panel" id="panel-tools">
+      <div class="card">
+        <h3>مولّد منشور سريع مع الوسوم الثابتة</h3>
+        <div class="grid-form">
+          <div>
+            <label>نوع المنشور</label>
+            <select id="gen-type" onchange="buildPost()">
+              <option value="merchant">تعريف متجر / مطعم</option>
+              <option value="person">بورتريه كفاءة</option>
+              <option value="goal">تحديث هدف</option>
+            </select>
+          </div>
+          <div>
+            <label>اختر السجل</label>
+            <select id="gen-record" onchange="buildPost()"></select>
+          </div>
+        </div>
+        <div class="post-box" id="gen-output" style="margin-top:12px;"></div>
+        <button class="btn-primary" style="margin-top:10px;" onclick="copyPost()">نسخ المنشور</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DB_NAME = "BeniMouhliTechDB";
+    const STORAGE_KEY = "beni_mouhli_tech_backup_v1";
+    const STORES = ["people", "merchants", "goals", "fields"];
+
+    const DEMO_DATA = {
+      people: [
+        { id: "p1", name: "كفاءة من بني موحلي", role: "تطوير الويب والواجهات", location: "في المهجر", date: "2026-12-20", contact: "", extra: "جاهز لمراجعة مشاريع شباب البلدية", notes: "مثال أولي يمكن تعديله أو حذفه." }
+      ],
+      merchants: [
+        { id: "m1", name: "مخبزة ومقهى الحي", type: "مطعم", area: "وسط البلدية", hours: "06:30 - 21:00", phone: "", extra: "قائمة رقمية + عروض نهاية الأسبوع", notes: "مثال أولي للتجربة." }
+      ],
+      goals: [
+        { id: "g1", title: "نشر 10 دلائل إدارية مبسطة للمواطنين", axis: "رقمنة البلدية", progress: 20, due: "2027-03-01", notes: "مع التنويه الدائم بأن المرجع الرسمي هو الإدارة." },
+        { id: "g2", title: "إدراج 30 متجراً وحرفة محلية في الدليل", axis: "التجارة المحلية", progress: 10, due: "2027-04-01", notes: "تحسين التصوير والرد على الزبائن." }
+      ],
+      fields: [
+        { id: "f1", name: "التصميم الرقمي وإدارة حسابات التجار", priority: "عالية", audience: "المتاجر والمطاعم", notes: "طلب سريع ومباشر دون الحاجة لتجهيزات معقدة." },
+        { id: "f2", name: "صيانة الهواتف والبرمجيات الأساسية", priority: "عالية", audience: "المواطنون والطلبة", notes: "يختصر عناء التنقل خارج البلدية." }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || structuredClone(DEMO_DATA);
+    let db = null;
+
+    function openDB() {
+      return new Promise((resolve) => {
+        if (!("indexedDB" in window)) return resolve(null);
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          STORES.forEach(s => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: "id" }); });
+        };
+        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (!db) return;
+      for (const store of STORES) {
+        const tx = db.transaction(store, "readwrite");
+        const os = tx.objectStore(store);
+        os.clear();
+        (state[store] || []).forEach(item => os.put(item));
+      }
+    }
+
+    async function loadFromDB() {
+      await openDB();
+      if (!db) return;
+      const loaded = {};
+      let hasAny = false;
+      for (const store of STORES) {
+        const rows = await new Promise((res) => {
+          const tx = db.transaction(store, "readonly");
+          const req = tx.objectStore(store).getAll();
+          req.onsuccess = () => res(req.result || []);
+          req.onerror = () => res([]);
+        });
+        loaded[store] = rows;
+        if (rows.length) hasAny = true;
+      }
+      if (hasAny) {
+        state = loaded;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "tools") populateGenerator();
+      });
+    });
+
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+    function clearForm(type) {
+      document.getElementById("form-" + type).reset();
+      document.getElementById(type + "-id").value = "";
+    }
+
+    ["people", "merchants", "goals", "fields"].forEach(type => {
+      document.getElementById("form-" + type).addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById(type + "-id").value || uid();
+        let record = { id };
+        if (type === "people") {
+          record = {
+            id,
+            name: val("people-name"),
+            role: val("people-role"),
+            location: val("people-location"),
+            date: val("people-date"),
+            contact: val("people-contact"),
+            extra: val("people-extra"),
+            notes: val("people-notes")
+          };
+        } else if (type === "merchants") {
+          record = {
+            id,
+            name: val("merchants-name"),
+            type: val("merchants-type"),
+            area: val("merchants-area"),
+            hours: val("merchants-hours"),
+            phone: val("merchants-phone"),
+            extra: val("merchants-extra"),
+            notes: val("merchants-notes")
+          };
+        } else if (type === "goals") {
+          record = {
+            id,
+            title: val("goals-title"),
+            axis: val("goals-axis"),
+            progress: Number(val("goals-progress") || 0),
+            due: val("goals-due"),
+            notes: val("goals-notes")
+          };
+        } else if (type === "fields") {
+          record = {
+            id,
+            name: val("fields-name"),
+            priority: val("fields-priority"),
+            audience: val("fields-audience"),
+            notes: val("fields-notes")
+          };
+        }
+        const idx = state[type].findIndex(x => x.id === id);
+        if (idx >= 0) state[type][idx] = record; else state[type].unshift(record);
+        await persist();
+        clearForm(type);
+        renderAll();
+      });
+    });
+
+    function val(id) { return document.getElementById(id).value.trim(); }
+
+    function editItem(type, id) {
+      const item = state[type].find(x => x.id === id);
+      if (!item) return;
+      document.querySelector(`.tab[data-tab="${type}"]`).click();
+      Object.entries(item).forEach(([k, v]) => {
+        const el = document.getElementById(`${type}-${k}`);
+        if (el) el.value = v ?? "";
+      });
+    }
+
+    async function deleteItem(type, id) {
+      if (!confirm("هل تريد حذف هذا السجل؟")) return;
+      state[type] = state[type].filter(x => x.id !== id);
+      await persist();
+      renderAll();
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function renderAll() {
+      const avgGoal = state.goals.length
+        ? Math.round(state.goals.reduce((a, b) => a + Number(b.progress || 0), 0) / state.goals.length)
+        : 0;
+      document.getElementById("stats").innerHTML = `
+        <div class="stat-card"><div class="num">${state.people.length}</div><div class="label">شخصيات معلن عنها</div></div>
+        <div class="stat-card"><div class="num">${state.merchants.length}</div><div class="label">متاجر ومطاعم</div></div>
+        <div class="stat-card"><div class="num">${state.goals.length}</div><div class="label">أهداف مسجلة</div></div>
+        <div class="stat-card"><div class="num">${avgGoal}%</div><div class="label">متوسط إنجاز الأهداف</div></div>
+        <div class="stat-card"><div class="num">${state.fields.length}</div><div class="label">مجالات تقنية</div></div>
+      `;
+
+      const qP = (document.getElementById("search-people")?.value || "").toLowerCase();
+      document.getElementById("list-people").innerHTML = state.people
+        .filter(x => `${x.name} ${x.role} ${x.location} ${x.extra}`.toLowerCase().includes(qP))
+        .map(x => `
+          <div class="item">
+            <div><span class="badge">${esc(x.location)}</span></div>
+            <strong>${esc(x.name)}</strong>
+            <div>${esc(x.role)}</div>
+            ${x.extra ? `<div class="badge">+ ${esc(x.extra)}</div>` : ""}
+            ${x.contact ? `<small>تواصل: ${esc(x.contact)}</small>` : ""}
+            ${x.notes ? `<p style="margin:0;color:var(--muted);font-size:.88rem;">${esc(x.notes)}</p>` : ""}
+            <div class="item-actions">
+              <button class="btn-outline" onclick="editItem('people','${x.id}')">تعديل</button>
+              <button class="btn-danger" onclick="deleteItem('people','${x.id}')">حذف</button>
+            </div>
+          </div>
+        `).join("") || `<p style="color:var(--muted)">لا توجد شخصيات مطابقة.</p>`;
+
+      const qM = (document.getElementById("search-merchants")?.value || "").toLowerCase();
+      document.getElementById("list-merchants").innerHTML = state.merchants
+        .filter(x => `${x.name} ${x.type} ${x.area} ${x.extra}`.toLowerCase().includes(qM))
+        .map(x => `
+          <div class="item">
+            <div><span class="badge">${esc(x.type)}</span> ${x.area ? `<span class="badge">${esc(x.area)}</span>` : ""}</div>
+            <strong>${esc(x.name)}</strong>
+            ${x.hours ? `<small>الدوام: ${esc(x.hours)}</small>` : ""}
+            ${x.phone ? `<small>الهاتف: ${esc(x.phone)}</small>` : ""}
+            ${x.extra ? `<div class="badge">+ ${esc(x.extra)}</div>` : ""}
+            ${x.notes ? `<p style="margin:0;color:var(--muted);font-size:.88rem;">${esc(x.notes)}</p>` : ""}
+            <div class="item-actions">
+              <button class="btn-outline" onclick="editItem('merchants','${x.id}')">تعديل</button>
+              <button class="btn-danger" onclick="deleteItem('merchants','${x.id}')">حذف</button>
+            </div>
+          </div>
+        `).join("") || `<p style="color:var(--muted)">لا توجد متاجر مطابقة.</p>`;
+
+      document.getElementById("list-goals").innerHTML = state.goals.map(x => `
+        <div class="item">
+          <div><span class="badge">${esc(x.axis)}</span> <span class="badge">${Number(x.progress || 0)}%</span></div>
+          <strong>${esc(x.title)}</strong>
+          <div class="progress"><div style="width:${Math.max(0, Math.min(100, Number(x.progress || 0)))}%"></div></div>
+          ${x.due ? `<small>الموعد: ${esc(x.due)}</small>` : ""}
+          ${x.notes ? `<p style="margin:0;color:var(--muted);font-size:.88rem;">${esc(x.notes)}</p>` : ""}
+          <div class="item-actions">
+            <button class="btn-outline" onclick="editItem('goals','${x.id}')">تعديل</button>
+            <button class="btn-danger" onclick="deleteItem('goals','${x.id}')">حذف</button>
+          </div>
+        </div>
+      `).join("") || `<p style="color:var(--muted)">لا توجد أهداف مسجلة.</p>`;
+
+      document.getElementById("list-fields").innerHTML = state.fields.map(x => `
+        <div class="item">
+          <div><span class="badge">أولوية: ${esc(x.priority)}</span></div>
+          <strong>${esc(x.name)}</strong>
+          ${x.audience ? `<small>الجمهور: ${esc(x.audience)}</small>` : ""}
+          ${x.notes ? `<p style="margin:0;color:var(--muted);font-size:.88rem;">${esc(x.notes)}</p>` : ""}
+          <div class="item-actions">
+            <button class="btn-outline" onclick="editItem('fields','${x.id}')">تعديل</button>
+            <button class="btn-danger" onclick="deleteItem('fields','${x.id}')">حذف</button>
+          </div>
+        </div>
+      `).join("") || `<p style="color:var(--muted)">لا توجد مجالات مسجلة.</p>`;
+
+      populateGenerator();
+    }
+
+    function populateGenerator() {
+      const type = document.getElementById("gen-type").value;
+      const key = type === "merchant" ? "merchants" : type === "person" ? "people" : "goals";
+      const list = state[key] || [];
+      const sel = document.getElementById("gen-record");
+      sel.innerHTML = list.map(x => `<option value="${x.id}">${esc(x.name || x.title)}</option>`).join("");
+      buildPost();
+    }
+
+    function buildPost() {
+      const type = document.getElementById("gen-type").value;
+      const id = document.getElementById("gen-record").value;
+      const out = document.getElementById("gen-output");
+      if (type === "merchant") {
+        const x = state.merchants.find(i => i.id === id);
+        out.textContent = x
+          ? `🛍️ ضمن بوابة التجارة المحلية في بني موحلي:
+الاسم: ${x.name} (${x.type})
+الموقع: ${x.area || "بني موحلي"}
+الدوام: ${x.hours || "غير محدد"}
+${x.extra ? "إضافات: " + x.extra + "
+" : ""}#تجارة_بني_موحلي #بني_موحلي_تقنية`
+          : "أضف متجراً أولاً.";
+      } else if (type === "person") {
+        const x = state.people.find(i => i.id === id);
+        out.textContent = x
+          ? `🤝 كفاءة من بني موحلي:
+${x.name} — ${x.role} (${x.location})
+${x.extra ? "إضافة: " + x.extra + "
+" : ""}#فرص_بني_موحلي #بني_موحلي_تقنية`
+          : "أضف شخصية أولاً.";
+      } else {
+        const x = state.goals.find(i => i.id === id);
+        out.textContent = x
+          ? `🎯 متابعة أهداف المبادرة (${x.axis}):
+${x.title}
+نسبة الإنجاز: ${x.progress}%
+#إداريات_بني_موحلي #بني_موحلي_تقنية`
+          : "أضف هدفاً أولاً.";
+      }
+    }
+
+    function copyPost() {
+      navigator.clipboard?.writeText(document.getElementById("gen-output").textContent);
+      alert("تم نسخ المنشور.");
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), data: state }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "beni-mouhli-tech-db.json";
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const incoming = parsed.data || parsed;
+          STORES.forEach(s => { if (Array.isArray(incoming[s])) state[s] = incoming[s]; });
+          await persist();
+          renderAll();
+          alert("تم استيراد قاعدة البيانات بنجاح.");
+        } catch {
+          alert("ملف JSON غير صالح.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function resetDemo() {
+      if (!confirm("استعادة البيانات التجريبية؟")) return;
+      state = structuredClone(DEMO_DATA);
+      await persist();
+      renderAll();
+    }
+
+    (async () => {
+      await loadFromDB();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
